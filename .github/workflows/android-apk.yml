@@ -33,7 +33,12 @@ jobs:
           # Fix GDScript's inferred Variant type so Godot 4.3 can parse it.
           sed -i 's/var hp := \[42.0, 72.0, 105.0\]\[kind\] + elapsed \* 0.22/var hp: float = [42.0, 72.0, 105.0][kind] + elapsed * 0.22/' ShadowRogue_Godot_V0.5/scripts/game.gd
           # Create a temporary Android debug keystore for this build.
-          keytool -genkeypair -v -keystore ShadowRogue_Godot_V0.5/debug.keystore -storepass android -alias androiddebugkey -keypass android -dname 'CN=Android Debug,O=Android,C=US' -validity 10000 -keyalg RSA
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname 'CN=Android Debug,O=Android,C=US' -validity 10000 -keyalg RSA
+          echo "HOME=$HOME ANDROID_HOME=$ANDROID_HOME JAVA_HOME=$JAVA_HOME"
+          find "$HOME/.config/godot" -maxdepth 2 -type f -print || true
+          grep -R -E 'android_sdk_path|java_sdk_path' "$HOME/.config/godot" || true
+          ls -la /usr/lib/android-sdk /usr/lib/jvm || true
           mkdir -p build
 
       - name: Import project resources
@@ -41,7 +46,7 @@ jobs:
 
       - name: Export Android APK
         run: |
-          godot --headless --path ShadowRogue_Godot_V0.5 --export-debug "Android" build/ShadowRogue-debug.apk
+          godot --headless --verbose --path ShadowRogue_Godot_V0.5 --export-debug "Android" build/ShadowRogue-debug.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
