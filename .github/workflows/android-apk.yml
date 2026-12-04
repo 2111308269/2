@@ -1,0 +1,39 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ShadowRogue_Godot_V0.5.zip'
+      - 'export_presets.cfg'
+      - '.github/workflows/android-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3.0
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          unzip -o ShadowRogue_Godot_V0.5.zip -d .
+          cp export_presets.cfg ShadowRogue_Godot_V0.5/export_presets.cfg
+          mkdir -p build
+
+      - name: Import project resources
+        run: godot --headless --path ShadowRogue_Godot_V0.5 --editor --quit
+
+      - name: Export Android APK
+        run: |
+          godot --headless --path ShadowRogue_Godot_V0.5 --export-debug "Android" build/ShadowRogue-debug.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ShadowRogue-Android-APK
+          path: build/ShadowRogue-debug.apk
+          if-no-files-found: error
+          retention-days: 14
