@@ -8,6 +8,9 @@ on:
       - 'export_presets.cfg'
       - '.github/workflows/android-apk.yml'
 
+env:
+  GODOT_VERSION: '4.3'
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,6 +19,12 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Setup Godot export templates and Android SDK settings
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates" "$HOME/.config"
+          cp -a /root/.config/godot "$HOME/.config/"
+          cp -a /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable "$HOME/.local/share/godot/export_templates/"
 
       - name: Extract project
         run: |
