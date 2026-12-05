@@ -53,7 +53,12 @@ jobs:
           mkdir -p "$HOME/.android" "$HOME/.config/godot" build
           keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -validity 10000 -keyalg RSA
           sed -i "s#^keystore/debug=.*#keystore/debug=\"$HOME/.android/debug.keystore\"#" ShadowRogue_Godot_V0.5/export_presets.cfg
-          printf '[gd_resource type="EditorSettings" format=3]\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "$JAVA_HOME" > "$HOME/.config/godot/editor_settings-4.3.tres"
+          cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
           grep -nE 'keystore/debug|package/unique_name|architectures/arm64' ShadowRogue_Godot_V0.5/export_presets.cfg
 
       - name: Import project
