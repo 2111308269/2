@@ -65,7 +65,8 @@ jobs:
         run: "$RUNNER_TEMP/godot/Godot_v4.3-stable_linux.x86_64" --headless --editor --path ShadowRogue_Godot_V0.5 --quit
 
       - name: Export APK
-        run: "$RUNNER_TEMP/godot/Godot_v4.3-stable_linux.x86_64" --headless --verbose --path ShadowRogue_Godot_V0.5 --export-debug "Android" "$GITHUB_WORKSPACE/build/ShadowRogue-debug.apk"
+        run: |
+          "$RUNNER_TEMP/godot/Godot_v4.3-stable_linux.x86_64" --headless --verbose --path ShadowRogue_Godot_V0.5 --export-debug "Android" "$GITHUB_WORKSPACE/build/ShadowRogue-debug.apk"
 
       - name: Verify APK
         run: |
