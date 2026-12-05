@@ -1,6 +1,6 @@
 {
-  "version": "0.9.3",
+  "version": "0.9.4",
   "html_url": "https://raw.githubusercontent.com/2111308269/2/main/updates/ShadowRogue.html",
-  "sha256": "77e48bd8d99fe1a0ac1ab482c61874ffb42cd13e976c07b8a43f9cddecf17b19",
-  "changelog": "V0.9.3：修复热更新下载完成后不应用的问题；增加网络超时、缓存写入验证与失败回滚；兼容不支持 Web Crypto 的 Android WebView。"
+  "sha256": "1868ac2cb9df38438510bf6b6dece93068ebc25f04d4559e195b8bfff554a667",
+  "changelog": "V0.9.4：优化手机横屏与安全区布局；统一暗黑奇幻 UI；提升高 DPI 渲染清晰度与地牢光影层次；新增低/中/高/极高四档画质与粒子特效设置。"
 }
