@@ -1,6 +1,6 @@
 {
-  "version": "0.8.1",
+  "version": "0.9.1",
   "html_url": "https://raw.githubusercontent.com/2111308269/2/main/updates/ShadowRogue.html",
-  "sha256": "bcd7b22869e8a28b182876b23df120bc3e3ea66e1f965ec6aad2c0d6beea5d21",
-  "changelog": "接入游戏内热更新：检查远程版本、下载 HTML、SHA-256 校验、本地缓存并重启应用。"
+  "sha256": "0093bb164698d0d619fbafe52c5cfda103d36c4845136abff82305ed6404c1e6",
+  "changelog": "安全热更新：分阶段下载与 SHA-256 校验；保留上一份可用版本；启动健康检测；启动失败时自动回滚；优化缓存应用流程。"
 }
