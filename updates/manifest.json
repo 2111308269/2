@@ -1,6 +1,6 @@
 {
-  "version": "0.9.5",
+  "version": "0.9.6",
   "html_url": "https://raw.githubusercontent.com/2111308269/2/main/updates/ShadowRogue.html",
-  "sha256": "84e85e25c78370848c20a07e211affbf512e9f3a5cabc3759f0d46c8b3bd251f",
-  "changelog": "V0.9.5：修复竖屏手机中的横屏画布与界面布局；增加横屏视口旋转适配及安全区处理；重绘主角为带披风、头盔、护甲和幽光武器的暗黑奇幻模型。"
+  "sha256": "6c157150c77bf7e584899d207ed0fa9ab3481ac8d718e5a5db4eddcd7f884b2b",
+  "changelog": "V0.9.6：修复 Android WebView 热更新按钮触摸无响应；兼容 click、pointerup、touchend 事件；修复无更新/取消后按钮保持禁用的问题。"
 }
