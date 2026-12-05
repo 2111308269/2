@@ -1,6 +1,6 @@
 {
-  "version": "0.9.1",
+  "version": "0.9.2",
   "html_url": "https://raw.githubusercontent.com/2111308269/2/main/updates/ShadowRogue.html",
-  "sha256": "0093bb164698d0d619fbafe52c5cfda103d36c4845136abff82305ed6404c1e6",
-  "changelog": "安全热更新：分阶段下载与 SHA-256 校验；保留上一份可用版本；启动健康检测；启动失败时自动回滚；优化缓存应用流程。"
+  "sha256": "71912dd077997cb896106ef45ee6d59be19f092cbb58d627a17f95b5b266392e",
+  "changelog": "V0.9.2 热更新测试：新增「幽影回响」升级遗物，攻击伤害提升 15%，生命汲取提升 2%；更新版本显示与地牢入口公告。"
 }
