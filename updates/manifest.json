@@ -1,6 +1,6 @@
 {
   "version": "0.9.5",
   "html_url": "https://raw.githubusercontent.com/2111308269/2/main/updates/ShadowRogue.html",
-  "sha256": "a4d284432fab71705193b95a06d66ccf1ac32718499fe64e620f8fafc846ed9d",
+  "sha256": "84e85e25c78370848c20a07e211affbf512e9f3a5cabc3759f0d46c8b3bd251f",
   "changelog": "V0.9.5：修复竖屏手机中的横屏画布与界面布局；增加横屏视口旋转适配及安全区处理；重绘主角为带披风、头盔、护甲和幽光武器的暗黑奇幻模型。"
 }
