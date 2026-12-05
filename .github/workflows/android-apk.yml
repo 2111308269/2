@@ -40,7 +40,16 @@ jobs:
         run: |
           unzip -o ShadowRogue_Godot_V0.5.zip -d .
           cp export_presets.cfg ShadowRogue_Godot_V0.5/export_presets.cfg
-          sed -i 's/var hp := \\[42.0, 72.0, 105.0\\]\\[kind\\] + elapsed \\* 0.22/var hp: float = [42.0, 72.0, 105.0][kind] + elapsed * 0.22/' ShadowRogue_Godot_V0.5/scripts/game.gd
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("ShadowRogue_Godot_V0.5/scripts/game.gd")
+          s = p.read_text()
+          old = "var hp := [42.0, 72.0, 105.0][kind] + elapsed * 0.22"
+          new = "var hp: float = [42.0, 72.0, 105.0][kind] + elapsed * 0.22"
+          if old not in s:
+              raise SystemExit("Expected hp declaration was not found; refusing to continue")
+          p.write_text(s.replace(old, new, 1))
+          PY
           mkdir -p "$HOME/.android" build
           keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname 'CN=Android Debug,O=Android,C=US' -validity 10000 -keyalg RSA
           sed -i "s#^export/android/android_sdk_path.*#export/android/android_sdk_path = \"$ANDROID_HOME\"#; s#^export/android/java_sdk_path.*#export/android/java_sdk_path = \"$JAVA_HOME\"#" "$HOME/.config/godot/editor_settings-4.3.tres" || true
