@@ -10,6 +10,9 @@ on:
 
 env:
   GODOT_VERSION: '4.3'
+  ANDROID_HOME: /usr/lib/android-sdk
+  ANDROID_SDK_ROOT: /usr/lib/android-sdk
+  JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
 
 jobs:
   build:
@@ -20,33 +23,40 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Godot export templates and Android SDK settings
+      - name: Setup Android SDK packages and Godot export templates
         run: |
           mkdir -p "$HOME/.local/share/godot/export_templates" "$HOME/.config"
           cp -a /root/.config/godot "$HOME/.config/"
           cp -a /root/.local/share/godot/export_templates/${GODOT_VERSION}.stable "$HOME/.local/share/godot/export_templates/"
+          yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
+          sdkmanager --sdk_root="$ANDROID_HOME" "platform-tools" "platforms;android-33" "build-tools;33.0.2"
+          mkdir -p "$HOME/.android"
+          touch "$HOME/.android/repositories.cfg"
+          echo "sdk=$ANDROID_HOME java=$JAVA_HOME"
+          ls -la "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms"
+          java -version
 
-      - name: Extract project
+      - name: Extract project and prepare signing
         run: |
           unzip -o ShadowRogue_Godot_V0.5.zip -d .
           cp export_presets.cfg ShadowRogue_Godot_V0.5/export_presets.cfg
-          # Fix GDScript's inferred Variant type so Godot 4.3 can parse it.
-          sed -i 's/var hp := \[42.0, 72.0, 105.0\]\[kind\] + elapsed \* 0.22/var hp: float = [42.0, 72.0, 105.0][kind] + elapsed * 0.22/' ShadowRogue_Godot_V0.5/scripts/game.gd
-          # Create a temporary Android debug keystore for this build.
-          mkdir -p "$HOME/.android"
+          sed -i 's/var hp := \\[42.0, 72.0, 105.0\\]\\[kind\\] + elapsed \\* 0.22/var hp: float = [42.0, 72.0, 105.0][kind] + elapsed * 0.22/' ShadowRogue_Godot_V0.5/scripts/game.gd
+          mkdir -p "$HOME/.android" build
           keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname 'CN=Android Debug,O=Android,C=US' -validity 10000 -keyalg RSA
-          echo "HOME=$HOME ANDROID_HOME=$ANDROID_HOME JAVA_HOME=$JAVA_HOME"
-          find "$HOME/.config/godot" -maxdepth 2 -type f -print || true
-          grep -R -E 'android_sdk_path|java_sdk_path' "$HOME/.config/godot" || true
-          ls -la /usr/lib/android-sdk /usr/lib/jvm || true
-          mkdir -p build
+          sed -i "s#^export/android/android_sdk_path.*#export/android/android_sdk_path = \"$ANDROID_HOME\"#; s#^export/android/java_sdk_path.*#export/android/java_sdk_path = \"$JAVA_HOME\"#" "$HOME/.config/godot/editor_settings-4.3.tres" || true
+          grep -E 'android_sdk_path|java_sdk_path' "$HOME/.config/godot/editor_settings-4.3.tres" || true
 
       - name: Import project resources
         run: godot --headless --path ShadowRogue_Godot_V0.5 --editor --quit
 
       - name: Export Android APK
+        run: godot --headless --verbose --path ShadowRogue_Godot_V0.5 --export-debug "Android" build/ShadowRogue-debug.apk
+
+      - name: Verify APK
         run: |
-          godot --headless --verbose --path ShadowRogue_Godot_V0.5 --export-debug "Android" build/ShadowRogue-debug.apk
+          test -s build/ShadowRogue-debug.apk
+          file build/ShadowRogue-debug.apk
+          ls -lh build/ShadowRogue-debug.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
