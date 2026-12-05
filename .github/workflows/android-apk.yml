@@ -10,68 +10,57 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Java 17
+      - name: Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
+      - name: Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install Android SDK packages
+      - name: Install SDK packages
         run: |
           yes | sdkmanager --licenses >/dev/null
           sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          java -version
-          ls -la "$ANDROID_HOME/build-tools" "$ANDROID_HOME/platforms"
 
-      - name: Install Godot 4.3 and Android export templates
+      - name: Download Godot 4.3
         run: |
-          mkdir -p "$RUNNER_TEMP/godot" "$RUNNER_TEMP/godot-templates"
+          mkdir -p "$RUNNER_TEMP/godot" "$RUNNER_TEMP/tpl"
           curl -fL --retry 3 "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip" -o "$RUNNER_TEMP/godot.zip"
           curl -fL --retry 3 "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz" -o "$RUNNER_TEMP/templates.tpz"
           unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP/godot"
           chmod +x "$RUNNER_TEMP/godot/Godot_v4.3-stable_linux.x86_64"
-          unzip -q "$RUNNER_TEMP/templates.tpz" -d "$RUNNER_TEMP/godot-templates"
+          unzip -q "$RUNNER_TEMP/templates.tpz" -d "$RUNNER_TEMP/tpl"
           mkdir -p "$HOME/.local/share/godot/export_templates/4.3.stable"
-          if [ -d "$RUNNER_TEMP/godot-templates/templates" ]; then
-            cp -a "$RUNNER_TEMP/godot-templates/templates/." "$HOME/.local/share/godot/export_templates/4.3.stable/"
+          if [ -d "$RUNNER_TEMP/tpl/templates" ]; then
+            cp -a "$RUNNER_TEMP/tpl/templates/." "$HOME/.local/share/godot/export_templates/4.3.stable/"
           else
-            cp -a "$RUNNER_TEMP/godot-templates/." "$HOME/.local/share/godot/export_templates/4.3.stable/"
+            cp -a "$RUNNER_TEMP/tpl/." "$HOME/.local/share/godot/export_templates/4.3.stable/"
           fi
           test -s "$HOME/.local/share/godot/export_templates/4.3.stable/android_debug.apk"
           "$RUNNER_TEMP/godot/Godot_v4.3-stable_linux.x86_64" --version
 
-      - name: Extract project and configure Android signing
+      - name: Prepare project
         run: |
           unzip -o ShadowRogue_Godot_V0.5.zip -d .
           cp export_presets.cfg ShadowRogue_Godot_V0.5/export_presets.cfg
           sed -i 's/var hp := /var hp: float = /' ShadowRogue_Godot_V0.5/scripts/game.gd
           mkdir -p "$HOME/.android" "$HOME/.config/godot" build
-          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname 'CN=Android Debug,O=Android,C=US' -validity 10000 -keyalg RSA
+          keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -validity 10000 -keyalg RSA
           sed -i "s#^keystore/debug=.*#keystore/debug=\"$HOME/.android/debug.keystore\"#" ShadowRogue_Godot_V0.5/export_presets.cfg
-          cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<EOF
-          [gd_resource type="EditorSettings" format=3]
-          [resource]
-          export/android/android_sdk_path = "$ANDROID_HOME"
-          export/android/java_sdk_path = "$JAVA_HOME"
-          EOF
+          printf '[gd_resource type="EditorSettings" format=3]\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "$JAVA_HOME" > "$HOME/.config/godot/editor_settings-4.3.tres"
           grep -nE 'keystore/debug|package/unique_name|architectures/arm64' ShadowRogue_Godot_V0.5/export_presets.cfg
-          test -s "$HOME/.android/debug.keystore"
 
-      - name: Import project resources
+      - name: Import project
         run: "$RUNNER_TEMP/godot/Godot_v4.3-stable_linux.x86_64" --headless --editor --path ShadowRogue_Godot_V0.5 --quit
 
-      - name: Export Android APK
-        run: |
-          "$RUNNER_TEMP/godot/Godot_v4.3-stable_linux.x86_64" --headless --verbose --path ShadowRogue_Godot_V0.5 --export-debug "Android" "$GITHUB_WORKSPACE/build/ShadowRogue-debug.apk"
+      - name: Export APK
+        run: "$RUNNER_TEMP/godot/Godot_v4.3-stable_linux.x86_64" --headless --verbose --path ShadowRogue_Godot_V0.5 --export-debug "Android" "$GITHUB_WORKSPACE/build/ShadowRogue-debug.apk"
 
       - name: Verify APK
         run: |
@@ -80,7 +69,7 @@ jobs:
           ls -lh build/ShadowRogue-debug.apk
           unzip -t build/ShadowRogue-debug.apk | tail -n 2
 
-      - name: Upload APK artifact
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ShadowRogue-Android-APK
