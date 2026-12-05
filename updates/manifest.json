@@ -1,5 +1,6 @@
 {
-  "version": "0.7.0",
-  "pck_url": "https://raw.githubusercontent.com/2111308269/2/main/updates/ShadowRogue.pck",
-  "sha256": "这里以后填写真实SHA256"
+  "version": "0.8.1",
+  "html_url": "https://raw.githubusercontent.com/2111308269/2/main/updates/ShadowRogue.html",
+  "sha256": "bcd7b22869e8a28b182876b23df120bc3e3ea66e1f965ec6aad2c0d6beea5d21",
+  "changelog": "接入游戏内热更新：检查远程版本、下载 HTML、SHA-256 校验、本地缓存并重启应用。"
 }
