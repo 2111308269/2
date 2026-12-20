@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>登山赛车</title>
+<style>
+  html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#000;
+    font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;
+    -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}
+  #cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;}
+  /* HUD */
+  #hud{position:absolute;inset:0;pointer-events:none;}
+  #topbar{position:absolute;top:8px;left:0;right:0;display:flex;justify-content:center;gap:10px;
+    pointer-events:none;flex-wrap:wrap;padding:0 8px;}
+  .stat{background:rgba(0,0,0,.45);color:#fff;border-radius:14px;padding:6px 12px;font-size:15px;
+    display:flex;align-items:center;gap:6px;white-space:nowrap;}
+  .stat b{font-weight:700;}
+  #btnPause{pointer-events:auto;background:rgba(0,0,0,.45);color:#fff;border:0;border-radius:14px;
+    padding:6px 12px;font-size:15px;}
+  #fuelWrap{position:absolute;top:52px;left:50%;transform:translateX(-50%);width:min(220px,60vw);height:16px;
+    background:rgba(0,0,0,.45);border-radius:9px;overflow:hidden;border:2px solid rgba(255,255,255,.5);}
+  #fuelBar{height:100%;width:100%;background:#3dd97a;transition:width .2s;}
+  #fuelIco{position:absolute;top:49px;left:50%;margin-left:-128px;font-size:15px;}
+  /* 踏板 */
+  #pedals{position:absolute;bottom:0;left:0;right:0;height:120px;pointer-events:none;}
+  .ped{position:absolute;bottom:14px;width:110px;height:92px;border-radius:18px;
+    background:rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.35);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    color:#fff;pointer-events:auto;transition:transform .08s,background .08s;}
+  .ped span{font-size:30px;}
+  .ped i{font-style:normal;font-size:14px;opacity:.85;margin-top:2px;}
+  .ped.on{background:rgba(255,255,255,.35);transform:scale(.94);}
+  #pedBrake{left:14px;}
+  #pedGas{right:14px;}
+  /* 竖屏提示与适配 */
+  #rotateHint{display:none;position:absolute;top:76px;left:50%;transform:translateX(-50%);
+    background:rgba(0,0,0,.55);color:#fff;font-size:13px;border-radius:12px;padding:5px 12px;}
+  @media (orientation:portrait){
+    #rotateHint{display:block;}
+    .ped{width:92px;height:78px;bottom:10px;}
+    .ped span{font-size:24px;}
+    .ped i{font-size:12px;}
+    .stat{font-size:13px;padding:4px 9px;}
+    #topbar{gap:6px;}
+  }
+  /* 菜单 / 结算 / 暂停 */
+  #menu,#over,#pause{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;
+    justify-content:center;overflow-y:auto;background:rgba(10,16,30,.78);color:#fff;z-index:10;padding:16px;}
+  #menu h1{margin:4px 0;font-size:min(40px,7vw);letter-spacing:6px;text-shadow:0 3px 0 rgba(0,0,0,.4);}
+  #menu h2,#over h2{margin:6px 0;}
+  .bank{font-size:16px;opacity:.9;margin-bottom:8px;}
+  .sect{margin:8px 0 4px;font-size:15px;opacity:.75;}
+  .vehRow,.stRow{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:760px;}
+  .vehCard{background:rgba(255,255,255,.10);border:2px solid transparent;border-radius:12px;
+    padding:8px 12px;min-width:150px;text-align:center;font-size:15px;}
+  .vehCard.sel{border-color:#ffd76e;background:rgba(255,215,110,.15);}
+  .vehCard .own{display:block;font-size:12px;opacity:.7;margin:2px 0;}
+  .vehCard .upinfo{display:block;font-size:11px;opacity:.6;margin-bottom:4px;}
+  .stCard{background:rgba(255,255,255,.10);border:2px solid transparent;border-radius:12px;
+    padding:8px 16px;font-size:15px;cursor:pointer;}
+  .stCard.sel{border-color:#7ec8ff;background:rgba(126,200,255,.18);}
+  button{cursor:pointer;}
+  .mini{background:#2d6cdf;color:#fff;border:0;border-radius:8px;padding:4px 10px;font-size:13px;margin-top:4px;}
+  .mini.on2{background:#3dd97a;color:#06301c;font-weight:700;}
+  .ghost{background:transparent;color:#9fc3ff;border:1px solid rgba(159,195,255,.4);border-radius:12px;
+    padding:8px 22px;font-size:14px;margin-top:8px;}
+  #btnStart{margin-top:14px;background:#3dd97a;color:#06301c;border:0;border-radius:14px;
+    padding:12px 44px;font-size:22px;font-weight:700;box-shadow:0 4px 0 #27a457;}
+  #btnStart:active{transform:translateY(2px);box-shadow:0 2px 0 #27a457;}
+  .tip{font-size:12px;opacity:.65;max-width:540px;text-align:center;margin-top:10px;line-height:1.5;}
+  .panel{background:rgba(255,255,255,.12);border-radius:16px;padding:20px 34px;text-align:center;
+    border:2px solid rgba(255,255,255,.2);}
+  .stars{font-size:30px;color:#ffd76e;letter-spacing:6px;margin:2px 0;}
+  .stars .dim{color:rgba(255,255,255,.25);}
+  .orow{font-size:18px;margin:6px 0;}
+  .orow b{color:#ffd76e;}
+  .obtns{display:flex;gap:12px;justify-content:center;margin-top:14px;}
+  .obtns button{border:0;border-radius:12px;padding:10px 22px;font-size:17px;font-weight:700;}
+  #btnRetry{background:#3dd97a;color:#06301c;}
+  #btnMenu{background:#2d6cdf;color:#fff;}
+  .upRow{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.08);
+    border-radius:10px;padding:8px 14px;margin:4px 0;min-width:min(360px,86vw);}
+  .upName{width:76px;font-size:15px;}
+  .bars i{display:inline-block;width:18px;height:10px;background:rgba(255,255,255,.2);
+    border-radius:3px;margin-right:3px;}
+  .bars i.f{background:#ffd76e;}
+  .max{color:#ffd76e;font-weight:700;}
+  .setRow{display:flex;align-items:center;justify-content:space-between;width:min(360px,86vw);
+    background:rgba(255,255,255,.08);border-radius:10px;padding:10px 14px;margin:4px 0;font-size:15px;}
+  .hotBox{width:min(420px,90vw);background:rgba(255,255,255,.08);border-radius:12px;padding:12px;margin-top:4px;}
+  .hotInfo{font-size:12px;opacity:.75;margin-bottom:8px;line-height:1.5;}
+  .hotBox input{width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.35);border-radius:8px;
+    background:rgba(0,0,0,.35);color:#fff;padding:9px 10px;font-size:14px;margin-bottom:8px;}
+  #btnBackMenu{margin-top:12px;background:#2d6cdf;color:#fff;border:0;border-radius:12px;
+    padding:10px 30px;font-size:17px;}
+  /* 暂停菜单 */
+  #pause{background:rgba(6,10,22,.66);}
+  #pause h2{font-size:26px;margin-bottom:16px;}
+  #pause button{display:block;width:220px;margin:7px 0;border:0;border-radius:12px;
+    padding:12px 0;font-size:18px;font-weight:700;}
+  #btnResume{background:#3dd97a;color:#06301c;}
+  #btnPRestart{background:#f7b731;color:#4a3000;}
+  #btnPSettings{background:#2d6cdf;color:#fff;}
+  #btnPMenu{background:#57606f;color:#fff;}
+  /* Toast */
+  #toast{position:absolute;top:14%;left:50%;transform:translateX(-50%) translateY(-12px);
+    background:rgba(20,26,40,.92);color:#fff;border-radius:12px;padding:10px 18px;font-size:14px;
+    max-width:80vw;text-align:center;opacity:0;pointer-events:none;transition:all .25s;z-index:99;}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+  .menuBtns{display:flex;gap:10px;margin-top:10px;}
+  .ghost.danger{color:#ff8a80;border-color:rgba(255,138,128,.4);}
+  .dots{display:flex;gap:6px;justify-content:center;margin:4px 0;}
+  .dot{width:16px;height:16px;border-radius:50%;display:inline-block;border:2px solid rgba(255,255,255,.3);cursor:pointer;}
+  .dot.sel{border-color:#ffd76e;transform:scale(1.2);}
+  .achDesc{flex:1;font-size:12px;opacity:.7;text-align:left;}
+  .orow2{font-size:13px;opacity:.7;margin:6px 0;}
+  #menu{justify-content:flex-start;padding-top:14px;}
+  #menu>*{flex-shrink:0;}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="hud"></div>
+<div id="menu"></div>
+<div id="pause">
+  <h2>⏸ 已暂停</h2>
+  <button id="btnResume">▶ 继续比赛</button>
+  <button id="btnPRestart">↻ 重新开始</button>
+  <button id="btnPSettings">⚙ 设置</button>
+  <button id="btnPMenu">🏠 回车库</button>
+</div>
+<div id="over"></div>
+<div id="toast"></div>
+<script src="game.js"></script>
+</body>
+</html>
